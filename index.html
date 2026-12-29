@@ -147,7 +147,8 @@ max-height:92vh;overflow:auto;animation:up .22s cubic-bezier(.2,.8,.3,1)}
 
 .toast{position:fixed;inset:auto 0 auto 0;bottom:calc(104px + var(--safe-b));display:flex;justify-content:center;z-index:70;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;transform:translateY(8px)}
 .toast.on{opacity:1;transform:none}
-.toast span{background:var(--g900);color:#fff;font-size:13.5px;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 10px 24px rgba(6,32,25,.3)}
+.toast span{background:var(--g900);color:#fff;font-size:13.5px;font-weight:700;padding:9px 14px 9px 10px;border-radius:999px;box-shadow:0 10px 24px rgba(6,32,25,.3);display:inline-flex;align-items:center;gap:10px}
+.toast button{pointer-events:auto;background:rgba(255,255,255,.18);color:#fff;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px}
 
 .backup{display:flex;gap:10px;flex-wrap:wrap}
 .backup .btn{flex:1;justify-content:center;font-size:13.5px;padding:10px 12px}
@@ -561,9 +562,24 @@ $$('[data-close]').forEach(function(b){b.addEventListener('click',closeSheet);})
 
 /* ---------- toast ---------- */
 var toastT=null;
-function toast(msg){
-  var el=$('#toast');el.querySelector('span').textContent=msg;el.classList.add('on');
-  clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on');},2200);
+function toast(msg,actLabel,actFn){
+  var el=$('#toast'),sp=el.querySelector('span');
+  sp.textContent=msg;
+  if(actLabel){
+    var b=document.createElement('button');b.type='button';b.textContent=actLabel;
+    b.addEventListener('click',function(){el.classList.remove('on');actFn();});
+    sp.appendChild(b);
+  }
+  el.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on');},actLabel?5200:2200);
+}
+function undoableDelete(arrName,id,msg){
+  var arr=db[arrName],idx=-1;
+  for(var i=0;i<arr.length;i++){if(arr[i].id===id){idx=i;break;}}
+  if(idx<0)return;
+  var item=arr.splice(idx,1)[0];
+  save();renderAll();
+  toast(msg,'رجّع',function(){db[arrName].splice(idx,0,item);save();renderAll();toast('رجع تاني');});
 }
 
 /* ---------- forms ---------- */
@@ -613,9 +629,7 @@ document.addEventListener('click',function(e){
     return;
   }
   if((el=e.target.closest('[data-del-rem]'))){
-    var did=el.getAttribute('data-del-rem');
-    db.reminders=db.reminders.filter(function(x){return x.id!==did;});
-    save();renderAll();toast('اتحذف');return;
+    undoableDelete('reminders',el.getAttribute('data-del-rem'),'التذكير اتحذف');return;
   }
   if((el=e.target.closest('[data-toggle-idea]'))){
     var iid=el.getAttribute('data-toggle-idea');
@@ -623,14 +637,10 @@ document.addEventListener('click',function(e){
     save();renderAll();return;
   }
   if((el=e.target.closest('[data-del-idea]'))){
-    var xid=el.getAttribute('data-del-idea');
-    db.ideas=db.ideas.filter(function(o){return o.id!==xid;});
-    save();renderAll();toast('اتحذفت');return;
+    undoableDelete('ideas',el.getAttribute('data-del-idea'),'الفكرة اتحذفت');return;
   }
   if((el=e.target.closest('[data-del-ach]'))){
-    var aid=el.getAttribute('data-del-ach');
-    db.achievements=db.achievements.filter(function(a){return a.id!==aid;});
-    save();renderAll();toast('اتحذف');return;
+    undoableDelete('achievements',el.getAttribute('data-del-ach'),'الإنجاز اتحذف');return;
   }
 });
 
