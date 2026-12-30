@@ -960,7 +960,7 @@ function paintWeather(temp,code,at,offline){
   }
   body.classList.toggle('off',temp===null);
   if(temp===null){
-    $('#wxTemp').textContent='—';
+    $('#wxTemp').textContent='';
     $('#wxDesc').textContent='محتاج نت';
     $('#wxSt').textContent='درجة الحرارة بتيجي من النت — باقي الصفحة شغالة عادي';
     return;
