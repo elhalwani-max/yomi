@@ -1070,6 +1070,8 @@ window.addEventListener('online',function(){loadWeather();});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)renderAll();});
 renderAll();
 loadWeather();
+var deep=(location.hash||'').replace('#','');
+if(deep&&document.getElementById('v-'+deep))showView(deep);
 
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
